@@ -1,0 +1,14 @@
+# Production security settings
+production=true
+only=production
+ignore-scripts=true
+unsafe-perm=false
+audit=true
+fund=false
+
+# Deterministic installs
+package-lock=true
+save-exact=true
+
+# Registry
+registry=https://registry.npmjs.org/

@@ -1,0 +1,94 @@
+name: Quality Gates & Security Checks
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 2 * * 1' # Weekly security audit
+
+jobs:
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Security audit
+        run: npm run security:audit
+        
+      - name: Generate SBOM
+        run: npm run sbom:generate
+        
+      - name: Validate SBOM
+        run: npm run sbom:validate
+        
+      - name: Check for vulnerabilities
+        run: npm audit --audit-level=high || true
+        
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json
+
+  quality-check:
+    name: Quality Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Lint check
+        run: npm run quality:lint
+        
+      - name: Type check
+        run: npm run type-check
+        
+      - name: Build check
+        run: npm run build
+        
+      - name: Format check
+        run: npx prettier --check .
+
+  dependency-update:
+    name: Dependency Update Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          
+      - name: Check outdated dependencies
+        run: npm run deps:check
+        
+      - name: Create Dependabot PR
+        uses: peter-evans/create-pull-request@v5
+        if: contains(github.event.head_commit.message, 'deps:')
+        with:
+          title: 'chore(deps): update dependencies'
+          body: 'Automated dependency update'
+          branch: dependabot/update-deps
+          delete-branch: true

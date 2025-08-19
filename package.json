@@ -8,18 +8,29 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "security:audit": "npm audit --audit-level=moderate",
+    "security:check": "npm audit --audit-level=high",
+    "security:fix": "npm audit fix",
+    "quality:lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "quality:format": "prettier --write .",
+    "quality:check": "npm run quality:lint && npm run type-check",
+    "quality:all": "npm run quality:check && npm run security:audit",
+    "sbom:generate": "npm list --json > sbom.json",
+    "sbom:validate": "node scripts/validate-sbom.js",
+    "deps:check": "npm outdated",
+    "deps:update": "npm update",
+    "deps:audit": "npm audit --audit-level=moderate",
+    "test:security": "npm run security:audit && npm run deps:audit",
+    "preinstall": "node scripts/preinstall-check.js",
+    "postinstall": "npm run sbom:generate"
   },
   "dependencies": {
-    "next": "^14.0.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
     "@radix-ui/react-accordion": "^1.1.2",
     "@radix-ui/react-alert-dialog": "^1.0.5",
     "@radix-ui/react-avatar": "^1.0.4",
     "@radix-ui/react-checkbox": "^1.0.4",
     "@radix-ui/react-collapsible": "^1.0.3",
-    "cmdk": "^0.2.0",
     "@radix-ui/react-context-menu": "^2.1.5",
     "@radix-ui/react-dialog": "^1.0.5",
     "@radix-ui/react-dropdown-menu": "^2.0.6",
@@ -43,6 +54,9 @@
     "cmdk": "^0.2.0",
     "framer-motion": "^10.16.4",
     "lucide-react": "^0.292.0",
+    "next": "^14.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
     "react-resizable-panels": "^1.0.9",
     "sonner": "^1.2.0",
     "tailwind-merge": "^2.0.0",
@@ -55,11 +69,27 @@
     "autoprefixer": "^10.4.16",
     "eslint": "^8.51.0",
     "eslint-config-next": "^14.0.0",
+    "eslint-plugin-security": "3.0.1",
+    "husky": "^8.0.3",
+    "license-checker": "^25.0.1",
+    "lint-staged": "^15.0.2",
+    "npm-audit-resolver": "^3.0.0-9",
     "postcss": "^8.4.31",
+    "prettier": "^3.0.3",
     "tailwindcss": "^3.3.5",
     "typescript": "^5.2.2"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "packageManager": "npm@9.0.0",
+  "resolutions": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0"
+  },
+  "overrides": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0"
   }
 }
